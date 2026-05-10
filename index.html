@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIIP Level 1 - Lesson 15 Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kantumruy Pro', sans-serif; background-color: #f8fafc; }
+        .korean { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: 1.5rem; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); }
+        .choice-btn { transition: all 0.2s ease; border: 2px solid #e2e8f0; }
+        .choice-btn:hover:not(:disabled) { border-color: #3b82f6; background-color: #f0f9ff; transform: translateY(-1px); }
+        .choice-btn.correct { background-color: #d1fae5; border-color: #10b981; color: #065f46; }
+        .choice-btn.wrong { background-color: #fee2e2; border-color: #ef4444; color: #991b1b; }
+        .power-up { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .power-up:active { transform: scale(0.95); }
+        .power-up:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(1); }
+        @keyframes pulse-once { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        .animate-pulse-custom { animation: pulse-once 0.5s ease-in-out; }
+    </style>
+</head>
+<body class="min-h-screen p-3 md:p-6">
+
+    <div id="app" class="max-w-3xl mx-auto">
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center py-12 md:py-20">
+            <div class="mb-8">
+                <i class="fas fa-sun text-6xl text-orange-400 animate-bounce"></i>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-bold text-blue-600 mb-2">KIIP Work Book Level 1</h1>
+            <h2 class="text-xl md:text-2xl font-semibold mb-8 korean text-gray-700">15과 오늘 날씨가 정말 덥네요</h2>
+            <div class="glass-card p-6 md:p-10 mb-8 border border-white">
+                <p class="text-gray-600 mb-6 font-medium">វិញ្ញាសាសាកល្បងមេរៀនទី ១៥ (៣០ សំណួរ)</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div class="p-4 bg-blue-50 rounded-2xl">
+                        <i class="fas fa-spell-check text-blue-500 mb-2"></i>
+                        <p class="text-xs font-bold">ពាក្យសព្ទ</p>
+                    </div>
+                    <div class="p-4 bg-green-50 rounded-2xl">
+                        <i class="fas fa-book-open text-green-500 mb-2"></i>
+                        <p class="text-xs font-bold">ការអាន</p>
+                    </div>
+                    <div class="p-4 bg-purple-50 rounded-2xl">
+                        <i class="fas fa-landmark text-purple-500 mb-2"></i>
+                        <p class="text-xs font-bold">វប្បធម៌</p>
+                    </div>
+                </div>
+                <button onclick="quizManager.start()" class="w-full bg-blue-600 text-white px-10 py-4 rounded-2xl font-bold text-lg hover:bg-blue-700 shadow-xl transition-all">
+                    ចាប់ផ្ដើមធ្វើតេស្ត
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center gap-3">
+                    <button onclick="quizManager.quit()" class="bg-white w-10 h-10 rounded-full shadow-sm flex items-center justify-center text-gray-400 hover:text-red-500"><i class="fas fa-times"></i></button>
+                    <div>
+                        <span id="current-question-num" class="text-lg font-bold text-blue-600">1</span><span class="text-gray-400">/30</span>
+                    </div>
+                </div>
+                <div class="bg-white px-4 py-2 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-2">
+                    <i class="fas fa-star text-yellow-400"></i>
+                    <span id="score-display" class="font-bold">0</span>
+                </div>
+            </div>
+
+            <div class="w-full bg-gray-200 rounded-full h-2 mb-8">
+                <div id="progress-bar" class="bg-blue-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <!-- Power-ups -->
+            <div class="grid grid-cols-3 gap-3 mb-8">
+                <button onclick="quizManager.usePowerUp('translateQ')" id="btn-power-tq" class="power-up bg-white p-3 rounded-2xl border shadow-sm flex flex-col items-center gap-1 hover:bg-blue-50">
+                    <i class="fas fa-language text-blue-500"></i>
+                    <span class="text-[10px] font-bold">បកសំណួរ</span>
+                </button>
+                <button onclick="quizManager.usePowerUp('fiftyFifty')" id="btn-power-50" class="power-up bg-white p-3 rounded-2xl border shadow-sm flex flex-col items-center gap-1 hover:bg-orange-50">
+                    <i class="fas fa-magic text-orange-500"></i>
+                    <span class="text-[10px] font-bold">កាត់ ៥០/៥០</span>
+                </button>
+                <button onclick="quizManager.usePowerUp('translateChoices')" id="btn-power-tc" class="power-up bg-white p-3 rounded-2xl border shadow-sm flex flex-col items-center gap-1 hover:bg-green-50">
+                    <i class="fas fa-spell-check text-green-500"></i>
+                    <span class="text-[10px] font-bold">បកចម្លើយ</span>
+                </button>
+            </div>
+
+            <!-- Question Card -->
+            <div id="question-card" class="glass-card p-6 md:p-8 mb-6 border border-white">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="category-badge" class="bg-blue-600 text-white text-[10px] px-3 py-1 rounded-full uppercase font-bold tracking-tighter">Category</span>
+                    <button onclick="quizManager.playAudio()" class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center hover:scale-110 transition-transform shadow-inner">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                </div>
+                
+                <div id="reading-content" class="hidden bg-gray-50 p-5 rounded-2xl mb-6 text-sm md:text-base korean leading-relaxed border-l-4 border-blue-500 italic"></div>
+                
+                <h3 id="question-text" class="text-xl md:text-2xl korean leading-relaxed font-bold mb-3 text-gray-800"></h3>
+                <p id="question-translation" class="text-blue-600 text-sm hidden mb-6 font-medium bg-blue-50 p-3 rounded-lg border-l-4 border-blue-400"></p>
+
+                <div id="choices-container" class="space-y-3"></div>
+            </div>
+
+            <!-- Feedback Section -->
+            <div id="feedback-section" class="hidden mb-10">
+                <div id="feedback-alert" class="p-5 rounded-2xl flex items-center gap-4 mb-4">
+                    <div id="feedback-icon-container" class="w-10 h-10 rounded-full flex items-center justify-center bg-white shadow-sm">
+                        <i id="feedback-icon" class="fas"></i>
+                    </div>
+                    <span id="feedback-msg" class="font-bold text-lg"></span>
+                </div>
+                
+                <div class="glass-card p-6 border border-white">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-1 h-6 bg-blue-500 rounded-full"></div>
+                        <h4 class="font-bold text-gray-700">ការពន្យល់ និងពាក្យសព្ទ</h4>
+                    </div>
+                    <div id="explanation-content" class="text-sm text-gray-600 leading-relaxed space-y-4"></div>
+                    <button onclick="quizManager.next()" class="w-full mt-8 bg-gray-800 text-white py-4 rounded-2xl font-bold hover:bg-black shadow-lg flex items-center justify-center gap-2">
+                        បន្តទៅមុខទៀត <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center py-10">
+            <div class="glass-card p-8 md:p-12 border border-white">
+                <div class="relative inline-block mb-8">
+                    <i class="fas fa-trophy text-7xl text-yellow-400"></i>
+                    <div class="absolute -top-2 -right-2 bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 border-white">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <h2 class="text-3xl font-bold mb-2">លទ្ធផលរបស់អ្នក</h2>
+                <div class="text-6xl font-black text-blue-600 my-8">
+                    <span id="final-score">0</span><span class="text-gray-300 text-3xl font-light">/30</span>
+                </div>
+                <p id="result-msg" class="text-gray-500 mb-10 max-w-sm mx-auto"></p>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <button onclick="location.reload()" class="flex-1 bg-gray-100 text-gray-700 py-4 rounded-2xl font-bold hover:bg-gray-200 transition-colors">
+                        ធ្វើឡើងវិញ
+                    </button>
+                    <button onclick="quizManager.reviewMode()" class="flex-1 bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700 shadow-lg transition-all">
+                        ឆែកមើលចម្លើយ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const QUESTIONS = [
+            // Vocabulary & Grammar (1-10)
+            {
+                type: 'vocab',
+                korean: "가: 오늘 날씨가 어때요?\n나: 하늘에 구름이 많아요. ______.",
+                khmer: "ក: តើអាកាសធាតុថ្ងៃនេះយ៉ាងម៉េចដែរ?\nខ: នៅលើមេឃមានពពកច្រើនណាស់។ _______។",
+                choices: ["맑아요", "흐려요", "더워요", "추워요"],
+                choicesKh: ["ស្រឡះ", "ស្រទុំ/មេឃមីរ", "ក្តៅ", "ត្រជាក់"],
+                correct: 1,
+                explanation: "នៅពេលមេឃមានពពកច្រើន (구름이 많다) យើងហៅថា '흐리다' (ស្រទុំ)។",
+                vocab: ["날씨 (អាកាសធាតុ)", "하늘 (មេឃ)", "구름 (ពពក)", "많다 (ច្រើន)"]
+            },
+            {
+                type: 'grammar',
+                korean: "가: 와, 밖을 보세요. 눈이 내려요!\n나: 우와! 정말 ______!",
+                khmer: "ក: វ៉ាវ មើលទៅខាងក្រៅចុះ។ ព្រិលកំពុងធ្លាក់!\nខ: អូហូ! ពិតជា _______ មែន!",
+                choices: ["예쁘네요", "예뻐요", "예뻤어요", "예쁘고 싶어요"],
+                choicesKh: ["ស្អាតមែន (លាន់មាត់)", "ស្អាត", "ធ្លាប់ស្អាត", "ចង់ស្អាត"],
+                correct: 0,
+                explanation: "ប្រើវេយ្យាករណ៍ -네요 ដើម្បីបង្ហាញពីការលាន់មាត់ ឬភ្ញាក់ផ្អើលនឹងអ្វីដែលកំពុងឃើញផ្ទាល់ភ្នែក។",
+                vocab: ["밖 (ខាងក្រៅ)", "눈 (ព្រិល)", "내리다 (ធ្លាក់)"]
+            },
+            {
+                type: 'vocab',
+                korean: "여름은 날씨가 아주 ______. 그래서 수영장에 가요.",
+                khmer: "រដូវក្តៅ អាកាសធាតុគឺ _______ ខ្លាំងណាស់។ ដូច្នេះហើយទើបខ្ញុំទៅអាងហែលទឹក។",
+                choices: ["추워요", "따뜻해요", "더워요", "시원해요"],
+                choicesKh: ["ត្រជាក់", "កក់ក្តៅ", "ក្តៅ", "ត្រជាក់ស្រួល"],
+                correct: 2,
+                explanation: "រដូវក្តៅ (여름) គឺត្រូវមានអាកាសធាតុ 'ក្តៅ' (덥다/더워요)។",
+                vocab: ["여름 (រដូវក្តៅ)", "수영장 (អាងហែលទឹក)", "가다 (ទៅ)"]
+            },
+            {
+                type: 'grammar',
+                korean: "가: 왜 학교에 안 갔어요?\n나: 배가 ______ 병원에 갔어요.",
+                khmer: "ក: ហេតុអ្វីបានជាមិនទៅសាលា?\nខ: មកពី _______ ពោះ ទើបទៅមន្ទីរពេទ្យ។",
+                choices: ["아파서", "아프네요", "아프고", "아픕니다"],
+                choicesKh: ["ឈឺ (មូលហេតុ)", "ឈឺមែន (លាន់មាត់)", "ឈឺហើយ...", "ឈឺ"],
+                correct: 0,
+                explanation: "ប្រើវេយ្យាករណ៍ -아서/어서 ដើម្បីបង្ហាញពីមូលហេតុ ឬហេតុផលនៃប្រយោគបន្ទាប់។",
+                vocab: ["배 (ពោះ)", "아프다 (ឈឺ)", "병원 (មន្ទីរពេទ្យ)"]
+            },
+            {
+                type: 'vocab',
+                korean: "가: 어제 비가 왔어요?\n나: 아니요, 비가 안 왔어요. 날씨가 아주 ______.",
+                khmer: "ក: តើម្សិលមិញមានភ្លៀងធ្លាក់ទេ?\nខ: ទេ គ្មានភ្លៀងទេ។ អាកាសធាតុគឺ _______ ណាស់។",
+                choices: ["흐렸어요", "추웠어요", "맑았어요", "나빴어요"],
+                choicesKh: ["ស្រទុំ", "ត្រជាក់", "ស្រឡះល្អ", "អាក្រក់"],
+                correct: 2,
+                explanation: "នៅពេលគ្មានភ្លៀង និងអាកាសធាតុល្អ យើងប្រើពាក្យ '맑다' (ស្រឡះ)។",
+                vocab: ["어제 (ម្សិលមិញ)", "오다 (មក/ធ្លាក់ភ្លៀង)"]
+            },
+            {
+                type: 'grammar',
+                korean: "가: 한국 음식이 어때요?\n나: 조금 ______ 맛있어요.",
+                khmer: "ក: តើអាហារកូរ៉េយ៉ាងម៉េចដែរ?\nខ: មកពីវា _______ បន្តិច ទើបវាឆ្ងាញ់។",
+                choices: ["매워서", "매우네요", "매운데", "맵고"],
+                choicesKh: ["ហិរ (មូលហេតុ)", "ហិរមែន", "ហិរដែរតែ...", "ហិរហើយ..."],
+                correct: 0,
+                explanation: "ប្រើ -아서/어서 ដើម្បីភ្ជាប់ហេតុផល (ហិរ) ទៅនឹងលទ្ធផល (ឆ្ងាញ់)។",
+                vocab: ["맵다 (ហិរ)", "맛있다 (ឆ្ងាញ់)"]
+            },
+            {
+                type: 'vocab',
+                korean: "가: 날씨가 추워요. ______를 입으세요.\n나: 네, 고맙습니다.",
+                khmer: "ក: អាកាសធាតុត្រជាក់ណាស់។ សូមស្លៀក _______។\nខ: បាទ/ចាស អរគុណ។",
+                choices: ["반바지", "티셔츠", "코트", "수영복"],
+                choicesKh: ["ខោខ្លី", "អាវយឺត", "អាវរងាធំ/Coat", "ឈុតហែលទឹក"],
+                correct: 2,
+                explanation: "នៅពេលអាកាសធាតុត្រជាក់ (춥다) យើងត្រូវស្លៀកអាវក្រាស់ៗដូចជា '코트' (អាវរងាធំ)។",
+                vocab: ["입다 (ស្លៀកពាក់)", "고맙다 (អរគុណ)"]
+            },
+            {
+                type: 'grammar',
+                korean: "가: 아이스크림이 정말 ______.\n나: 네, 하나 더 먹을까요?",
+                khmer: "ក: ការ៉េមពិតជា _______ មែន។\nខ: ចាស/បាទ តើញ៉ាំមួយទៀតទេ?",
+                choices: ["차가워서", "차갑네요", "차갑고", "차갑습니다"],
+                choicesKh: ["ត្រជាក់ (មូលហេតុ)", "ត្រជាក់មែន (លាន់មាត់)", "ត្រជាក់ហើយ...", "ត្រជាក់"],
+                correct: 1,
+                explanation: "ប្រើ -네요 ព្រោះកំពុងញ៉ាំការ៉េម ហើយលាន់មាត់ពីភាពត្រជាក់របស់វា។",
+                vocab: ["아이스크림 (ការ៉េម)", "차갑다 (ត្រជាក់ - សម្រាប់វត្ថុ)"]
+            },
+            {
+                type: 'vocab',
+                korean: "가: 한국은 일 년에 ______가 네 번 있어요.\n나: 네, 봄, 여름, 가을, 겨울이에요.",
+                khmer: "ក: នៅកូរ៉េ ក្នុងមួយឆ្នាំមាន _______ ចំនួន ៤ ដង។\nខ: បាទ/ចាស គឺរដូវផ្ការីក រដូវក្តៅ រដូវស្លឹកឈើជ្រុះ និងរដូវរងា។",
+                choices: ["달", "일", "날씨", "계절"],
+                choicesKh: ["ខែ", "ថ្ងៃ", "អាកាសធាតុ", "រដូវ"],
+                correct: 3,
+                explanation: "봄, 여름, 가을, 겨울 ត្រូវបានហៅជារួមថា '계절' (រដូវ)។",
+                vocab: ["일 년 (មួយឆ្នាំ)", "네 번 (៤ ដង)"]
+            },
+            {
+                type: 'grammar',
+                korean: "가: 왜 기분이 좋아요?\n나: 시험을 잘 ______ 기분이 좋아요.",
+                khmer: "ក: ហេតុអ្វីបានជាអារម្មណ៍ល្អ?\nខ: មកពី _______ ប្រឡងបានល្អ ទើបអារម្មណ៍ល្អ។",
+                choices: ["봐서", "보고", "보네요", "봅니다"],
+                choicesKh: ["ប្រឡង/មើល (មូលហេតុ)", "មើលហើយ...", "មើលមែន", "មើល"],
+                correct: 0,
+                explanation: "ប្រើ -아서/어서 ដើម្បីប្រាប់ពីមូលហេតុដែលនាំឱ្យអារម្មណ៍ល្អ។",
+                vocab: ["기분 (អារម្មណ៍)", "시험 (ការប្រឡង)"]
+            },
+
+            // Reading Comprehension (11-25)
+            {
+                type: 'reading',
+                korean: "다음 글을 읽고 질문에 답하십시오.",
+                reading: "오늘은 날씨가 아주 좋습니다. 하늘이 맑고 시원한 바람이 붿니다. 그래서 저는 친구와 공원에 산책하러 갑니다.",
+                khmer: "តើអាកាសធាតុថ្ងៃនេះយ៉ាងម៉េចដែរ?",
+                choices: ["비가 옵니다.", "바람이 불고 시원합니다.", "아주 덥습니다.", "눈이 내립니다."],
+                choicesKh: ["មានភ្លៀងធ្លាក់។", "មានខ្យល់បក់ និងត្រជាក់ស្រួល។", "ក្តៅខ្លាំងណាស់។", "មានព្រិលធ្លាក់។"],
+                correct: 1,
+                explanation: "ក្នុងអត្ថបទបញ្ជាក់ថា '바람이 불고' (ខ្យល់បក់) និង '시원한' (ត្រជាក់ស្រួល)។",
+                vocab: ["바람 (ខ្យល់)", "불다 (បក់)", "산책 (ការដើរលេង)"]
+            },
+            {
+                type: 'reading',
+                korean: "이 사람은 공원에서 무엇을 합니까?",
+                reading: "(អត្ថបទខាងលើ)",
+                choices: ["수영을 합니다.", "잠을 잡니다.", "산책을 합니다.", "공부를 합니다."],
+                choicesKh: ["ហែលទឹក", "គេង", "ដើរលេង", "រៀន"],
+                correct: 2,
+                explanation: "អត្ថបទនិយាយថា '공원에 산책하러 갑니다' (ទៅដើរលេងនៅសួនច្បារ)។",
+                vocab: []
+            },
+            {
+                type: 'reading',
+                korean: "다음을 읽고 내용과 같은 것을 고르십시오.",
+                reading: "한국의 여름은 아주 덥습니다. 그리고 비가 많이 옵니다. 그래서 저는 여름을 싫어합니다. 저는 시원한 가을을 좋아합니다.",
+                choices: ["이 사람은 여름을 좋아합니다.", "한국의 여름은 비가 안 옵니다.", "이 사람은 가을을 좋아합니다.", "지금은 가을입니다."],
+                choicesKh: ["អ្នកនេះចូលចិត្តរដូវក្តៅ។", "រដូវក្តៅនៅកូរ៉េគ្មានភ្លៀងទេ។", "អ្នកនេះចូលចិត្តរដូវស្លឹកឈើជ្រុះ។", "ឥឡូវនេះគឺរដូវស្លឹកឈើជ្រុះ។"],
+                correct: 2,
+                explanation: "អត្ថបទបញ្ជាក់ច្បាស់ថា '저는 시원한 가을을 좋아합니다'។",
+                vocab: ["싫어하다 (ស្អប់/មិនចូលចិត្ត)", "좋아하다 (ចូលចិត្ត)"]
+            },
+            {
+                type: 'reading',
+                korean: "한국의 여름 날씨는 어떠합니까?",
+                reading: "(អត្ថបទខាងលើ)",
+                choices: ["시원합니다.", "덥고 비가 많이 옵니다.", "춥고 눈이 옵니다.", "맑고 따뜻합니다."],
+                choicesKh: ["ត្រជាក់ស្រួល", "ក្តៅ និងភ្លៀងច្រើន", "ត្រជាក់ និងព្រិលធ្លាក់", "ស្រឡះ និងកក់ក្តៅ"],
+                correct: 1,
+                explanation: "អត្ថបទនិយាយថា '여름은 아주 덥습니다. 그리고 비가 많이 옵니다'។",
+                vocab: []
+            },
+            {
+                type: 'reading',
+                korean: "다음 중 맞는 것을 고르십시오.",
+                reading: "가: 수진 씨, 오늘 날씨가 참 춥네요.\n나: 네, 영하 10도예요. 바람도 많이 불어서 더 추워요.\n가: 우리 빨리 따뜻한 커피 마시러 갈까요?\n나: 네, 좋아요.",
+                choices: ["오늘 날씨가 따뜻합니다.", "지금 바람이 안 붑니다.", "두 사람은 커피를 마실 것입니다.", "수진 씨는 지금 커피숍에 있습니다."],
+                choicesKh: ["ថ្ងៃនេះអាកាសធាតុកក់ក្តៅ។", "ឥឡូវនេះគ្មានខ្យល់បក់ទេ។", "អ្នកទាំងពីរនឹងទៅញ៉ាំកាហ្វេ។", "ស៊ូជីន កំពុងនៅក្នុងហាងកាហ្វេ។"],
+                correct: 2,
+                explanation: "ពួកគេបានបបួលគ្នាថា '빨리 따뜻한 커피 마시러 갈까요?' ហើយយល់ព្រម ដូច្នេះពួកគេនឹងទៅញ៉ាំកាហ្វេ។",
+                vocab: ["영하 (ក្រោមសូន្យ)", "빨리 (លឿន)"]
+            },
+            {
+                type: 'reading',
+                korean: "오늘 온도는 몇 도입니까?",
+                reading: "(អត្ថបទខាងលើ)",
+                choices: ["10도", "영하 10도", "0도", "영하 5도"],
+                choicesKh: ["១០ ដឺក្រេ", "ដក ១០ ដឺក្រេ", "០ ដឺក្រេ", "ដក ៥ ដឺក្រេ"],
+                correct: 1,
+                explanation: "ស៊ូជីន និយាយថា '영하 10도예요' (ដក ១០ ដឺក្រេ)។",
+                vocab: ["온도 (សីតុណ្ហភាព)"]
+            },
+            {
+                type: 'reading',
+                korean: "빈칸에 알맞은 것을 고르십시오.\n가: 오늘 왜 우산을 가져왔어요?\n나: 오후에 비가 ______ 우산을 가져왔어요.",
+                reading: " ",
+                choices: ["와서", "오네요", "오고", "옵니다"],
+                choicesKh: ["ធ្លាក់ (មូលហេតុ)", "ធ្លាក់មែន", "ធ្លាក់ហើយ...", "ធ្លាក់"],
+                correct: 0,
+                explanation: "ប្រើ -아서/어서 ដើម្បីប្រាប់ពីមូលហេតុដែលយកឆ័ត្រមក (មកពីភ្លៀងធ្លាក់)។",
+                vocab: ["우산 (ឆ័ត្រ)", "가져오다 (យកមក)"]
+            },
+            {
+                type: 'reading',
+                korean: "가: 민수 씨, 옷이 아주 멋있네요!\n나: 고마워요. 오늘 친구 결혼식이 ______ 정장을 입었어요.",
+                reading: " ",
+                choices: ["있어서", "있네요", "있고", "있지만"],
+                choicesKh: ["មាន (មូលហេតុ)", "មានមែន", "មានហើយ...", "មានដែរតែ..."],
+                correct: 0,
+                explanation: "ប្រើ -아서/어서 ដើម្បីប្រាប់ហេតុផលដែលស្លៀកឈុតធំ (មកពីមានការការមិត្តភក្តិ)។",
+                vocab: ["멋있다 (ស្អាត/សង្ហា)", "결혼식 (ពិធីការ)", "정장 (ឈុតធំ/Vest)"]
+            },
+            {
+                type: 'reading',
+                korean: "제 고향은 인도네시아입니다. 인도네시아는 한국보다 아주 ______. 그래서 저는 한국의 겨울이 아주 춥습니다.",
+                reading: " ",
+                choices: ["춥습니다", "시원합니다", "덥습니다", "맑습니다"],
+                choicesKh: ["ត្រជាក់", "ត្រជាក់ស្រួល", "ក្តៅ", "ស្រឡះ"],
+                correct: 2,
+                explanation: "ឥណ្ឌូនេស៊ីជាប្រទេសក្តៅ ដូច្នេះត្រូវប្រើពាក្យ '덥습니다'។",
+                vocab: ["고향 (ស្រុកកំណើត)", "보다 (ជាង - ការប្រៀបធៀប)"]
+            },
+            {
+                type: 'reading',
+                korean: "가: 저녁에 같이 운동할까요?\n나: 미안해요. 오늘은 피곤______ 집에서 쉬고 싶어요.",
+                reading: " ",
+                choices: ["해서", "하네요", "하고", "하지만"],
+                choicesKh: ["(មូលហេតុ)", "(លាន់មាត់)", "(ហើយ...)", "(ប៉ុន្តែ...)"],
+                correct: 0,
+                explanation: "មកពីហត់ (피곤해서) ទើបចង់សម្រាកនៅផ្ទះ។",
+                vocab: ["피곤하다 (ហត់)", "쉬다 (សម្រាក)"]
+            },
+            {
+                type: 'reading',
+                korean: "가: 겨울에 한국에서 무엇을 할 수 있어요?\n나: 눈이 많이 ______ 스키를 탈 수 있어요.",
+                reading: " ",
+                choices: ["와서", "오네요", "오고", "왔지만"],
+                choicesKh: ["ធ្លាក់ (មូលហេតុ)", "ធ្លាក់មែន", "ធ្លាក់ហើយ...", "បានធ្លាក់ដែរតែ..."],
+                correct: 0,
+                explanation: "មកពីមានព្រិលធ្លាក់ ទើបអាចជិះស្គីបាន។",
+                vocab: ["스키 (ស្គី)", "탈 수 있다 (អាចជិះបាន)"]
+            },
+            {
+                type: 'reading',
+                korean: "가: 와, 꽃이 정말 ______!\n나: 네, 봄이 와서 공원에 꽃이 많아요.",
+                reading: " ",
+                choices: ["예쁘네요", "예뻐서", "예쁘고", "예쁩니다"],
+                choicesKh: ["ស្អាតមែន (លាន់មាត់)", "ស្អាត (មូលហេតុ)", "ស្អាតហើយ...", "ស្អាត"],
+                correct: 0,
+                explanation: "ការលាន់មាត់សរសើរផ្កាដែលកំពុងឃើញ។",
+                vocab: ["꽃 (ផ្កា)"]
+            },
+            {
+                type: 'reading',
+                korean: "다음 글의 제목으로 알맞은 것은?\n저는 어제 설악산에 갔습니다. 산에는 눈이 아주 많이 있었습니다. 날씨는 추웠지만 산이 정말 아름다웠습니다.",
+                reading: " ",
+                choices: ["설악산의 겨울", "설악산의 여름", "설악산의 가을", "설악산의 봄"],
+                choicesKh: ["រដូវរងានៅភ្នំសូរ៉ាក់", "រដូវក្តៅនៅភ្នំសូរ៉ាក់", "រដូវស្លឹកឈើជ្រុះនៅភ្នំសូរ៉ាក់", "រដូវផ្ការីកនៅភ្នំសូរ៉ាក់"],
+                correct: 0,
+                explanation: "ក្នុងអត្ថបទនិយាយពីព្រិល (눈) និងអាកាសធាតុត្រជាក់ (춥다) ដូច្នេះវាគឺជារដូវរងា។",
+                vocab: ["설악산 (ភ្នំសូរ៉ាក់)", "아름답다 (ស្រស់ស្អាត)"]
+            },
+            {
+                type: 'reading',
+                korean: "내용과 다른 것을 고르십시오. (ជ្រើសរើសចំណុចដែល 'ខុស')",
+                reading: "한국의 가을은 날씨가 시원하고 하늘이 높습니다. 산에는 단풍이 들어서 아주 예쁩니다. 그래서 가을에 등산을 하는 사람이 많습니다.",
+                choices: ["가을은 날씨가 시원합니다.", "산에 단풍이 있습니다.", "가을에 등산을 많이 합니다.", "가을에는 눈이 많이 옵니다."],
+                choicesKh: ["រដូវស្លឹកឈើជ្រុះអាកាសធាតុត្រជាក់ស្រួល។", "មានស្លឹកឈើប្តូរពណ៌នៅតាមភ្នំ។", "មនុស្សដើរឡើងភ្នំច្រើននៅរដូវស្លឹកឈើជ្រុះ។", "មានព្រិលធ្លាក់ច្រើននៅរដូវស្លឹកឈើជ្រុះ។"],
+                correct: 3,
+                explanation: "ក្នុងរដូវស្លឹកឈើជ្រុះមិនមានព្រិលធ្លាក់ទេ គឺមានតែនៅរដូវរងា។",
+                vocab: ["단풍 (ស្លឹកឈើប្តូរពណ៌)", "등산 (ការឡើងភ្នំ)"]
+            },
+            {
+                type: 'reading',
+                korean: "빈칸에 알맞은 말은?\n가: 오늘 왜 코트를 입었어요?\n나: 날씨가 아주 ______ 코트를 입었어요.",
+                reading: " ",
+                choices: ["추워서", "추우네요", "춥고", "추웠지만"],
+                choicesKh: ["ត្រជាក់ (មូលហេតុ)", "ត្រជាក់មែន", "ត្រជាក់ហើយ...", "ធ្លាប់ត្រជាក់ដែរតែ..."],
+                correct: 0,
+                explanation: "មូលហេតុដែលស្លៀកអាវកូដ គឺមកពីអាកាសធាតុត្រជាក់។",
+                vocab: []
+            },
+
+            // Culture (26-30)
+            {
+                type: 'culture',
+                korean: "한국의 사계절 중 꽃이 피고 따뜻한 계절은 언제입니까?",
+                khmer: "ក្នុងចំណោមរដូវទាំង ៤ នៅកូរ៉េ តើរដូវណាដែលផ្ការីក និងមានអាកាសធាតុកក់ក្តៅ?",
+                choices: ["봄", "여름", "가을", "겨울"],
+                choicesKh: ["រដូវផ្ការីក", "រដូវក្តៅ", "រដូវស្លឹកឈើជ្រុះ", "រដូវរងា"],
+                correct: 0,
+                explanation: "រដូវផ្ការីក (봄) គឺជាពេលវេលាដែលផ្ការីក និងអាកាសធាតុកក់ក្តៅឡើងវិញ។",
+                vocab: ["사계절 (រដូវទាំង ៤)", "피다 (រីក)"]
+            },
+            {
+                type: 'culture',
+                korean: "한국의 여름에 먹는 시원한 음식은 무엇입니까?",
+                khmer: "តើអាហារត្រជាក់ៗដែលជនជាតិកូរ៉េញ៉ាំនៅរដូវក្តៅមានអ្វីខ្លះ?",
+                choices: ["냉면과 삼계탕", "김치찌개", "떡국", "비빔밥"],
+                choicesKh: ["មីត្រជាក់ និងស៊ុបមាន់ប៉ូវកម្លាំង", "ស៊ុបគីមឈី", "ស៊ុបនំអង្ករ", "បាយចរច្របល់"],
+                correct: 0,
+                explanation: "냉면 (មីត្រជាក់) ញ៉ាំដើម្បីឱ្យត្រជាក់ និង 삼계탕 (ស៊ុបមាន់ប៉ូវ) ញ៉ាំដើម្បីយកឈ្នះកម្តៅ។",
+                vocab: ["음식 (អាហារ)"]
+            },
+            {
+                type: 'culture',
+                korean: "한국의 가을에 산의 나뭇잎 색깔이 변하는 것을 무엇이라고 합니까?",
+                khmer: "តើការផ្លាស់ប្តូរពណ៌ស្លឹកឈើនៅតាមភ្នំនារដូវស្លឹកឈើជ្រុះគេហៅថាអ្វី?",
+                choices: ["단풍", "개나리", "진달래", "무궁화"],
+                choicesKh: ["តាន់ភុង (ស្លឹកឈើប្តូរពណ៌)", "ផ្កាកែណារី", "ផ្កាជិនដាល់ឡេ", "ផ្កាមូគុងហ្វា"],
+                correct: 0,
+                explanation: "단풍 (តាន់ភុង) គឺជាបាតុភូតស្លឹកឈើប្តូរពណ៌ពីបៃតងទៅ ក្រហម ឬលឿង។",
+                vocab: ["나뭇잎 (ស្លឹកឈើ)", "색깔 (ពណ៌)", "변하다 (ផ្លាស់ប្តូរ)"]
+            },
+            {
+                type: 'culture',
+                korean: "한국의 겨울 날씨의 특징은 무엇입니까?",
+                khmer: "តើលក្ខណៈពិសេសនៃអាកាសធាតុកូរ៉េនារដូវរងាមានអ្វីខ្លះ?",
+                choices: ["춥고 눈이 내립니다.", "덥고 습합니다.", "시원하고 맑습니다.", "따뜻하고 비가 옵니다."],
+                choicesKh: ["ត្រជាក់ និងមានព្រិលធ្លាក់។", "ក្តៅ និងហប់/សើម។", "ត្រជាក់ស្រួល និងស្រឡះ។", "កក់ក្តៅ និងមានភ្លៀង។"],
+                correct: 0,
+                explanation: "រដូវរងានៅកូរ៉េគឺត្រជាក់ខ្លាំង និងមានព្រិលធ្លាក់។",
+                vocab: ["특징 (លក្ខណៈពិសេស)"]
+            },
+            {
+                type: 'culture',
+                korean: "비가 올 때 한국 사람들이 자주 먹는 음식은 무엇입니까?",
+                khmer: "តើអាហារអ្វីដែលជនជាតិកូរ៉េនិយមញ៉ាំនៅពេលមានភ្លៀងធ្លាក់?",
+                choices: ["파전과 막걸리", "피자와 콜라", "빵과 우유", "커피와 케이크"],
+                choicesKh: ["នំគ្រក់កូរ៉េ និងស្រាអង្ករ", "ភីហ្សា និងកូកា", "នំបុ័ង និងទឹកដោះគោ", "កាហ្វេ និងនំខេក"],
+                correct: 0,
+                explanation: "ជនជាតិកូរ៉េចូលចិត្តញ៉ាំ 파전 (នំគ្រក់កូរ៉េ) និង 막걸리 (ស្រាអង្ករ) នៅពេលភ្លៀង ព្រោះសំឡេងភ្លៀងដូចសំឡេងចៀននំ។",
+                vocab: ["자주 (ញឹកញាប់)"]
+            }
+        ];
+
+        const quizManager = {
+            currentIndex: 0,
+            score: 0,
+            userAnswers: [],
+            isAnswered: false,
+            powerUps: { translateQ: false, fiftyFifty: false, translateChoices: false },
+
+            start() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                this.userAnswers = new Array(QUESTIONS.length).fill(null);
+                this.renderQuestion();
+            },
+
+            renderQuestion() {
+                this.isAnswered = false;
+                const q = QUESTIONS[this.currentIndex];
+                
+                document.getElementById('current-question-num').innerText = this.currentIndex + 1;
+                document.getElementById('progress-bar').style.width = ((this.currentIndex + 1) / QUESTIONS.length * 100) + '%';
+                document.getElementById('question-text').innerText = q.korean;
+                document.getElementById('question-translation').innerText = q.khmer;
+                document.getElementById('question-translation').classList.add('hidden');
+                
+                const badges = { vocab: 'ពាក្យសព្ទ និងវេយ្យាករណ៍', grammar: 'ពាក្យសព្ទ និងវេយ្យាករណ៍', reading: 'ការអានយល់ន័យ', culture: 'វប្បធម៌ និងចំណេះដឹងទូទៅ' };
+                document.getElementById('category-badge').innerText = badges[q.type];
+
+                const readingEl = document.getElementById('reading-content');
+                if (q.reading && q.reading.trim() !== "") {
+                    readingEl.innerText = q.reading;
+                    readingEl.classList.remove('hidden');
+                } else {
+                    readingEl.classList.add('hidden');
+                }
+
+                const container = document.getElementById('choices-container');
+                container.innerHTML = '';
+                q.choices.forEach((choice, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'choice-btn w-full p-4 rounded-2xl text-left korean flex flex-col gap-1 bg-white shadow-sm';
+                    btn.innerHTML = `
+                        <span class="font-bold text-gray-700">${index + 1}. ${choice}</span>
+                        <span class="khmer-choice text-xs text-blue-500 hidden font-medium">${q.choicesKh[index]}</span>
+                    `;
+                    btn.onclick = () => this.checkAnswer(index);
+                    container.appendChild(btn);
+                });
+
+                document.getElementById('feedback-section').classList.add('hidden');
+                this.updatePowerUpUI();
+            },
+
+            updatePowerUpUI() {
+                ['tq', '50', 'tc'].forEach(id => {
+                    const btn = document.getElementById('btn-power-' + id);
+                    btn.disabled = this.isAnswered;
+                });
+            },
+
+            usePowerUp(type) {
+                if (this.isAnswered) return;
+                const q = QUESTIONS[this.currentIndex];
+                
+                if (type === 'translateQ') {
+                    document.getElementById('question-translation').classList.remove('hidden');
+                } else if (type === 'fiftyFifty') {
+                    const btns = document.querySelectorAll('.choice-btn');
+                    let count = 0;
+                    btns.forEach((btn, i) => {
+                        if (i !== q.correct && count < 2) {
+                            btn.style.opacity = '0.3';
+                            btn.disabled = true;
+                            count++;
+                        }
+                    });
+                } else if (type === 'translateChoices') {
+                    document.querySelectorAll('.khmer-choice').forEach(el => el.classList.remove('hidden'));
+                }
+                
+                const btnId = type === 'translateQ' ? 'tq' : (type === 'fiftyFifty' ? '50' : 'tc');
+                document.getElementById('btn-power-' + btnId).disabled = true;
+                document.getElementById('btn-power-' + btnId).classList.add('opacity-50');
+            },
+
+            checkAnswer(index) {
+                if (this.isAnswered) return;
+                this.isAnswered = true;
+                const q = QUESTIONS[this.currentIndex];
+                const isCorrect = index === q.correct;
+                this.userAnswers[this.currentIndex] = index;
+                
+                if (isCorrect) {
+                    this.score++;
+                    document.getElementById('score-display').innerText = this.score;
+                }
+
+                this.showFeedback(isCorrect);
+            },
+
+            showFeedback(isCorrect) {
+                const q = QUESTIONS[this.currentIndex];
+                const btns = document.querySelectorAll('.choice-btn');
+                
+                btns.forEach((btn, i) => {
+                    btn.disabled = true;
+                    if (i === q.correct) btn.classList.add('correct');
+                    else if (i === this.userAnswers[this.currentIndex]) btn.classList.add('wrong');
+                });
+
+                const alert = document.getElementById('feedback-alert');
+                const msg = document.getElementById('feedback-msg');
+                const icon = document.getElementById('feedback-icon');
+                
+                if (isCorrect) {
+                    alert.className = 'p-5 rounded-2xl flex items-center gap-4 mb-4 bg-green-100 text-green-700 border border-green-200';
+                    msg.innerText = 'ត្រឹមត្រូវណាស់!';
+                    icon.className = 'fas fa-check text-green-600';
+                } else {
+                    alert.className = 'p-5 rounded-2xl flex items-center gap-4 mb-4 bg-red-100 text-red-700 border border-red-200';
+                    msg.innerText = 'មិនត្រឹមត្រូវទេ!';
+                    icon.className = 'fas fa-times text-red-600';
+                }
+
+                document.getElementById('question-translation').classList.remove('hidden');
+                document.querySelectorAll('.khmer-choice').forEach(el => el.classList.remove('hidden'));
+
+                const explanationEl = document.getElementById('explanation-content');
+                let vocabHtml = q.vocab && q.vocab.length > 0 ? `
+                    <div class="mt-4 p-4 bg-blue-50 rounded-2xl border border-blue-100">
+                        <p class="text-[10px] font-black text-blue-400 uppercase mb-3 tracking-widest">Vocabulary Breakdown</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            ${q.vocab.map(v => `<div class="flex items-center gap-2 bg-white p-2 rounded-lg text-xs border border-blue-50"><span class="w-1.5 h-1.5 bg-blue-400 rounded-full"></span>${v}</div>`).join('')}
+                        </div>
+                    </div>
+                ` : '';
+
+                explanationEl.innerHTML = `<p class="text-gray-700 font-medium">${q.explanation}</p>${vocabHtml}`;
+                document.getElementById('feedback-section').classList.remove('hidden');
+                document.getElementById('feedback-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            },
+
+            next() {
+                if (this.currentIndex < QUESTIONS.length - 1) {
+                    this.currentIndex++;
+                    this.renderQuestion();
+                    window.scrollTo(0, 0);
+                } else {
+                    this.showResults();
+                }
+            },
+
+            showResults() {
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                document.getElementById('final-score').innerText = this.score;
+                
+                const ratio = this.score / QUESTIONS.length;
+                let msg = '';
+                if (ratio === 1) msg = "អស្ចារ្យមែនទែន! អ្នកបានពិន្ទុពេញ។ អ្នកពិតជាយល់ដឹងច្បាស់ពីមេរៀនអាកាសធាតុនេះ។";
+                else if (ratio >= 0.7) msg = "ល្អណាស់! អ្នកធ្វើបានយ៉ាងល្អ។ បន្តការខិតខំប្រឹងប្រែងទៀតណា៎។";
+                else msg = "កុំអាលអាក់អន់ចិត្តអី! ព្យាយាមរំលឹកមេរៀនឡើងវិញបន្តិចទៀត អ្នកនឹងធ្វើបានល្អជាងនេះ។";
+                document.getElementById('result-msg').innerText = msg;
+            },
+
+            reviewMode() {
+                this.currentIndex = 0;
+                document.getElementById('result-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                this.renderReviewQuestion();
+            },
+
+            renderReviewQuestion() {
+                this.renderQuestion();
+                this.isAnswered = true;
+                this.showFeedback(this.userAnswers[this.currentIndex] === QUESTIONS[this.currentIndex].correct);
+            },
+
+            playAudio() {
+                const q = QUESTIONS[this.currentIndex];
+                const text = q.korean + (q.reading ? ". " + q.reading : "");
+                
+                // Google TTS URL
+                const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=ko&client=tw-ob`;
+                const audio = new Audio(url);
+                
+                audio.play().catch(() => {
+                    // Fallback to Web Speech API
+                    const msg = new SpeechSynthesisUtterance(text);
+                    msg.lang = 'ko-KR';
+                    msg.rate = 0.85;
+                    window.speechSynthesis.speak(msg);
+                });
+            },
+
+            quit() {
+                if (confirm("តើអ្នកចង់បញ្ចប់ការធ្វើតេស្តនេះមែនទេ?")) {
+                    location.reload();
+                }
+            }
+        };
+    </script>
+</body>
+</html>
